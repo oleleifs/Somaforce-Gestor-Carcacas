@@ -28,6 +28,7 @@ function gerarIds(linhas) {
 function statusDaPlanilha(v) {
     const n = normalizar(v);
     if (!n) return null;
+    if (n.startsWith('inconclu')) return 'inconclusiva';
     if (n.startsWith('conclu')) return 'concluida';
     if (n.includes('andamento')) return 'andamento';
     if (n.startsWith('exclu')) return 'excluida';

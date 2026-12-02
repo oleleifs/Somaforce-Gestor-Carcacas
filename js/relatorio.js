@@ -14,10 +14,11 @@ const SECOES_RELATORIO = [
 ];
 
 const SITUACOES_RELATORIO = [
-    ['', 'Todas (sem as excluídas)'],
+    ['', 'Todas (sem inconclusivas e excluídas)'],
     ['pendente', 'Pendentes'],
     ['andamento', 'Em andamento'],
     ['concluida', 'Concluídas'],
+    ['inconclusiva', 'Inconclusivas'],
     ['excluida', 'Excluídas']
 ];
 
@@ -101,11 +102,11 @@ function agrupar(linhas, chave, rotulo) {
     const m = new Map();
     linhas.forEach(r => {
         const k = chave(r);
-        if (!m.has(k)) m.set(k, { nome: rotulo(r), total: 0, pendente: 0, andamento: 0, concluida: 0, excluida: 0, velhas: 0, linha: r });
+        if (!m.has(k)) m.set(k, { nome: rotulo(r), total: 0, pendente: 0, andamento: 0, concluida: 0, inconclusiva: 0, excluida: 0, velhas: 0, linha: r });
         const g = m.get(k);
         const st = statusDe(r);
         g.total++; g[st]++;
-        if (r.dias > 90 && st !== 'concluida' && st !== 'excluida') g.velhas++;
+        if (r.dias > 90 && STATUS_ABERTOS.includes(st)) g.velhas++;
     });
     return [...m.values()].sort((a, b) => b.total - a.total || String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
 }
@@ -174,7 +175,7 @@ function gerarRelatorioPDF() {
 
     // Resumo
     if (secoes.has('resumo')) {
-        const abertas = linhas.filter(r => !['concluida', 'excluida'].includes(statusDe(r)));
+        const abertas = linhas.filter(r => STATUS_ABERTOS.includes(statusDe(r)));
         const kpis = [
             ['Carcaças (itens)', linhas.length],
             ['Vendas distintas', new Set(linhas.map((r, i) => r.venda || 'sem' + i)).size],
@@ -226,8 +227,8 @@ function gerarRelatorioPDF() {
         y += 9;
     }
 
-    const cabGrupo = ['Total', 'Pendentes', 'Em andamento', 'Concluídas', 'Abertas +90 dias'];
-    const linhaGrupo = g => [n(g.total), n(g.pendente), n(g.andamento), n(g.concluida), n(g.velhas)];
+    const cabGrupo = ['Total', 'Pendentes', 'Em andamento', 'Concluídas', 'Inconclusivas', 'Abertas +90 dias'];
+    const linhaGrupo = g => [n(g.total), n(g.pendente), n(g.andamento), n(g.concluida), n(g.inconclusiva), n(g.velhas)];
     const destaque90 = col => ({
         didParseCell: d => { if (d.section === 'body' && d.column.index === col && d.cell.raw !== '0') { d.cell.styles.textColor = COR.vermelho; d.cell.styles.fontStyle = 'bold'; } }
     });
@@ -235,12 +236,12 @@ function gerarRelatorioPDF() {
     if (secoes.has('vendedor')) {
         titulo('Por vendedor');
         tabela(['Vendedor', ...cabGrupo], agrupar(linhas, r => r.vendedor, r => r.vendedor).map(g => [g.nome, ...linhaGrupo(g)]),
-            { columnStyles: colsNum(1, 5), ...destaque90(5) });
+            { columnStyles: colsNum(1, 6), ...destaque90(6) });
     }
     if (secoes.has('marca')) {
         titulo('Por marca');
         tabela(['Marca', ...cabGrupo], agrupar(linhas, r => r.marca, r => r.marca).map(g => [g.nome, ...linhaGrupo(g)]),
-            { columnStyles: colsNum(1, 5), ...destaque90(5) });
+            { columnStyles: colsNum(1, 6), ...destaque90(6) });
     }
     if (secoes.has('pecas')) {
         titulo('Peças mais vendidas (top 15)');
@@ -256,7 +257,7 @@ function gerarRelatorioPDF() {
         titulo('Principais clientes (top 15)');
         tabela(['Cód.', 'Cliente', 'Telefone', ...cabGrupo],
             agrupar(linhas, r => r.codCliente || r.cliente, r => r.cliente).slice(0, 15).map(g => [g.linha.codCliente || '-', g.nome, numerosDe(g.linha).map(formatarTelefone).join('\n') || '-', ...linhaGrupo(g)]),
-            { columnStyles: { 0: { cellWidth: 20 }, 2: { cellWidth: 42 }, ...colsNum(3, 7) }, ...destaque90(7) });
+            { columnStyles: { 0: { cellWidth: 20 }, 2: { cellWidth: 42 }, ...colsNum(3, 8) }, ...destaque90(8) });
     }
     if (secoes.has('lista')) {
         titulo(`Lista de vendas (${n(linhas.length)})`);

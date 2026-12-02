@@ -600,6 +600,7 @@ td .sub {
     --st-pend: #8A8A8A;
     --st-and: #D9A441;
     --st-conc: #3FA36B;
+    --st-inc: #8E7CC3;
 }
 
 .tabs {
@@ -655,6 +656,10 @@ td .sub {
     color: var(--st-conc);
 }
 
+.tab-inconclusiva b {
+    color: var(--st-inc);
+}
+
 .tab-excluida b {
     color: #777;
 }
@@ -681,6 +686,11 @@ td .sub {
     color: #9fe0bb;
 }
 
+.stSel.st-inconclusiva {
+    border-color: var(--st-inc);
+    color: #cdc2ee;
+}
+
 .stSel option {
     background: #222;
     color: #fff;
@@ -694,6 +704,10 @@ td .sub {
 
 tr.row-concluida td {
     color: #9a9a9a;
+}
+
+tr.row-inconclusiva td {
+    color: #a9a3bd;
 }
 
 tr.row-excluida td {

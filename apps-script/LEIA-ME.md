@@ -44,8 +44,8 @@ baixar, importar e exportar o .xlsx.
 - **Coluna `ID (não editar)`:** o script cria essa coluna no fim da aba, para saber
   qual linha alterar. Não apague nem edite. Se quiser, oculte a coluna.
   Linha nova ou copiada ganha um ID sozinha.
-- **Situação:** o site grava exatamente *Pendente*, *Em andamento*, *Concluída* ou
-  *Excluída*. Deixe essas quatro opções na lista suspensa da coluna Situação.
+- **Situação:** o site grava exatamente *Pendente*, *Em andamento*, *Concluída*,
+  *Inconclusiva* ou *Excluída*. Deixe essas cinco opções na lista suspensa da coluna Situação.
 - **Dias desde a venda:** o site calcula sozinho a partir da Data e não mexe nessa coluna.
 - **Alterou o script depois?** Use **Implantar → Gerenciar implantações → editar (lápis)
   → Versão: Nova versão → Implantar**. Assim o link continua o mesmo.

@@ -19,7 +19,7 @@ function setStatus(ids, status) {
     salvarAcomp();
     planilhaStatus(ids, status);
     const n = ids.length;
-    const txt = { pendente: 'marcada(s) como pendente', andamento: 'marcada(s) como em andamento', concluida: 'marcada(s) como concluída', excluida: 'excluída(s). Veja na aba Excluídas para restaurar' }[status];
+    const txt = { pendente: 'marcada(s) como pendente', andamento: 'marcada(s) como em andamento', concluida: 'marcada(s) como concluída', inconclusiva: 'marcada(s) como inconclusiva. Elas ficam na aba Inconclusivas', excluida: 'excluída(s). Veja na aba Excluídas para restaurar' }[status];
     toast(`${n} ${n === 1 ? 'venda' : 'vendas'} ${txt}.`);
     atualizar();
 }

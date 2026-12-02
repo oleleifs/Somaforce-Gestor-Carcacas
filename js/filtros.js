@@ -30,8 +30,8 @@ function filtrar(f) {
 
     return dados.filter(r => {
         const st = statusDe(r);
-        // "Todas" mostra tudo, menos as excluídas
-        if (f.status ? st !== f.status : st === 'excluida') return false;
+        // "Todas" mostra tudo, menos as que têm aba separada (inconclusivas e excluídas)
+        if (f.status ? st !== f.status : STATUS_SEPARADOS.includes(st)) return false;
         if (de && r.data < de) return false;
         if (ate && r.data > ate) return false;
         if (f.vendedor && r.vendedor !== f.vendedor) return false;
@@ -55,10 +55,10 @@ function aplicarFiltros() {
 
 // Abas de situação com contagem (respeitam os demais filtros)
 function renderTabs() {
-    const cont = { '': 0, pendente: 0, andamento: 0, concluida: 0, excluida: 0 };
+    const cont = { '': 0 };
     STATUS_ORDEM.forEach(k => { cont[k] = filtrar({ ...filtros, status: k }).length; });
-    cont[''] = cont.pendente + cont.andamento + cont.concluida;
-    const abas = [['', 'Todas'], ['pendente', 'Pendentes'], ['andamento', 'Em andamento'], ['concluida', 'Concluídas'], ['excluida', 'Excluídas']];
+    cont[''] = STATUS_ORDEM.filter(k => !STATUS_SEPARADOS.includes(k)).reduce((s, k) => s + cont[k], 0);
+    const abas = [['', 'Todas'], ['pendente', 'Pendentes'], ['andamento', 'Em andamento'], ['concluida', 'Concluídas'], ['inconclusiva', 'Inconclusivas'], ['excluida', 'Excluídas']];
     document.getElementById('tabs').innerHTML = abas.map(([k, nome]) =>
         `<button class="tab${filtros.status === k ? ' on' : ''} tab-${k || 'todas'}" role="tab" aria-selected="${filtros.status === k}" onclick="filtros.status='${k}';pagina=1;selecionados.clear();atualizar()">${nome}<b>${fmtNum(cont[k])}</b></button>`
     ).join('');

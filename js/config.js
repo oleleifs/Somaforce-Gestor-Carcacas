@@ -54,10 +54,15 @@ const INTERVALO_SYNC = 30000;                // busca novidades da planilha a ca
 const STATUS = {
     pendente:  { label: 'Pendente' },
     andamento: { label: 'Em andamento' },
-    concluida: { label: 'Concluída' },
-    excluida:  { label: 'Excluída' }
+    concluida:    { label: 'Concluída' },
+    inconclusiva: { label: 'Inconclusiva' },
+    excluida:     { label: 'Excluída' }
 };
-const STATUS_ORDEM = ['pendente', 'andamento', 'concluida', 'excluida'];
+const STATUS_ORDEM = ['pendente', 'andamento', 'concluida', 'inconclusiva', 'excluida'];
+// Situações que saem da aba "Todas" e ficam só na própria aba
+const STATUS_SEPARADOS = ['inconclusiva', 'excluida'];
+// Situações que contam como "em aberto" (cobrança de carcaça)
+const STATUS_ABERTOS = ['pendente', 'andamento'];
 const ACOMP_KEY = STORAGE_KEY + '_acompanhamento';
 
 // Faixas de idade da carcaça (dias desde a venda)

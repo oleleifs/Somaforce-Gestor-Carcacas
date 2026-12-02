@@ -64,7 +64,7 @@ function renderKPIs() {
     document.getElementById('kCarc').textContent = fmtNum(filtrados.length);
     document.getElementById('kVendas').textContent = fmtNum(new Set(filtrados.map(r => r.venda || Math.random())).size);
     document.getElementById('kClientes').textContent = fmtNum(new Set(filtrados.map(r => r.codCliente || r.cliente)).size);
-    document.getElementById('kVelhas').textContent = fmtNum(filtrados.filter(r => r.dias > 90 && statusDe(r) !== 'concluida').length);
+    document.getElementById('kVelhas').textContent = fmtNum(filtrados.filter(r => r.dias > 90 && STATUS_ABERTOS.includes(statusDe(r))).length);
 }
 
 function renderAging() {

@@ -59,7 +59,7 @@ function renderTabela() {
         const controleStatus = st === 'excluida'
             ? `<span class="stBadge st-excluida">Excluída</span>`
             : `<select class="stSel st-${st}" data-id="${id}" aria-label="Situação da venda">
-                    ${['pendente', 'andamento', 'concluida'].map(k => `<option value="${k}"${k === st ? ' selected' : ''}>${STATUS[k].label}</option>`).join('')}
+                    ${['pendente', 'andamento', 'concluida', 'inconclusiva'].map(k => `<option value="${k}"${k === st ? ' selected' : ''}>${STATUS[k].label}</option>`).join('')}
                </select>`;
         const acao = st === 'excluida'
             ? `<button class="ic" data-acao="restaurar" data-id="${id}" title="Restaurar venda">Restaurar</button>`
