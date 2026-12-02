@@ -75,7 +75,7 @@
                 </div>
                 <div class="kpi alert">
                     <div class="v" id="kVelhas">0</div>
-                    <div class="l">Não concluídas há mais de 90 dias</div>
+                    <div class="l">Em aberto há mais de 90 dias</div>
                 </div>
             </section>
 
@@ -131,6 +131,8 @@
                         andamento</button>
                     <button class="btn ghost" data-bulk="concluida"
                         onclick="acaoEmMassa('concluida')">Concluída</button>
+                    <button class="btn ghost" data-bulk="inconclusiva"
+                        onclick="acaoEmMassa('inconclusiva')">Inconclusiva</button>
                     <button class="btn ghost danger" data-bulk="excluida"
                         onclick="acaoEmMassa('excluida')">Excluir</button>
                     <button class="btn ghost" data-bulk="limpar" onclick="acaoEmMassa('limpar')">Limpar seleção</button>
