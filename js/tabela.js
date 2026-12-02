@@ -61,12 +61,14 @@ function renderTabela() {
             : `<select class="stSel st-${st}" data-id="${id}" aria-label="Situação da venda">
                     ${['pendente', 'andamento', 'concluida', 'inconclusiva'].map(k => `<option value="${k}"${k === st ? ' selected' : ''}>${STATUS[k].label}</option>`).join('')}
                </select>`;
-        const acao = st === 'excluida'
+        const acao = r.naoEnviada
+            ? `<button class="ic danger" data-acao="descartar" data-id="${id}" title="Descartar esta venda que não chegou na planilha">Descartar</button>`
+            : st === 'excluida'
             ? `<button class="ic" data-acao="restaurar" data-id="${id}" title="Restaurar venda">Restaurar</button>`
             : `<button class="ic danger" data-acao="excluir" data-id="${id}" title="Excluir venda" aria-label="Excluir venda">✕</button>`;
-        return `<tr class="row-${st}${sel ? ' sel' : ''}">
+        return `<tr class="row-${st}${sel ? ' sel' : ''}${r.naoEnviada ? ' naoEnviada' : ''}">
             <td class="chk"><input type="checkbox" data-id="${id}" aria-label="Selecionar venda"${sel}></td>
-            <td class="num">${fmtData(r.data)}</td>
+            <td class="num">${fmtData(r.data)}${r.naoEnviada ? '<span class="tagFila" title="Ainda não está na planilha Google">não enviada</span>' : ''}</td>
             <td class="num">${esc(r.venda)}</td>
             <td>${esc(r.cliente)}${r.codCliente ? `<span class="sub">Cód. ${esc(r.codCliente)}</span>` : ''}${celulaNumeros(r)}</td>
             <td>${esc(r.peca)}${r.codPeca ? `<span class="sub">Cód. ${esc(r.codPeca)}</span>` : ''}${celulaSpecs(r, id)}</td>

@@ -1385,3 +1385,52 @@ th.chk input {
         grid-column: span 2;
     }
 }
+
+/* ---------- Vendas que não chegaram na planilha ---------- */
+.filaAviso {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: rgba(217, 164, 65, .1);
+    border: 1px solid rgba(217, 164, 65, .55);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: .86rem;
+    line-height: 1.45;
+    color: #f0dcb2;
+}
+
+.filaAviso b {
+    color: #fff;
+}
+
+.filaMotivo {
+    display: block;
+    color: #cbb88f;
+    margin-top: 2px;
+}
+
+.filaAviso .btn {
+    padding: 6px 14px;
+    font-size: .85rem;
+}
+
+.tagFila {
+    display: block;
+    width: fit-content;
+    margin-top: 4px;
+    font-size: .7rem;
+    font-weight: 600;
+    color: #f3d59b;
+    background: rgba(217, 164, 65, .15);
+    border: 1px solid rgba(217, 164, 65, .5);
+    border-radius: 20px;
+    padding: 1px 7px;
+}
+
+tr.naoEnviada td {
+    background: rgba(217, 164, 65, .05);
+}

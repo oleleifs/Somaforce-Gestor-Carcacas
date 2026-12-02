@@ -90,6 +90,7 @@ function aplicarDadosDaPlanilha(r) {
     Object.values(pecas).forEach(p => delete p.atualizadoEm);
 
     mapaPlanilha = { ...res.mapa, ...res.mapaPeca };
+    aplicarFila();
     colTelPlanilha = colunasTelefone(r.cabecalhos, [...Object.values(mapaPlanilha), COL_ID_PLANILHA])[0] || '';
     infoPlanilha = { planilha: r.planilha, aba: r.aba };
     meta = { arquivo: `Planilha Google "${r.planilha}"`, importadoEm: new Date().toISOString() };
@@ -113,6 +114,9 @@ async function sincronizar(manual = false) {
             if (aplicarDadosDaPlanilha(r)) ultimoHash = hash;
         }
         if (manual) toast('Planilha atualizada.');
+        // Reenvio automático: no máximo uma tentativa por ciclo de sincronização
+        if (filaEnvio.some(i => i.envio) && Date.now() - ultimaTentativaFila > INTERVALO_SYNC - 2000) setTimeout(() => enviarFila(false), 500);
+        renderFila();
     } catch (e) {
         erroSync = e.message;
         if (manual || !ultimaSync) toast('Não foi possível ler a planilha: ' + e.message + '.', true);
@@ -138,14 +142,17 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- Gravação ---------- */
-function enviarParaPlanilha(corpo) {
+// opc.aoErro(e): trata a falha por conta própria (sem o aviso padrão)
+function enviarParaPlanilha(corpo, opc = {}) {
     escritasPendentes++;
     renderStatusPlanilha();
     let falhou = false;
-    chamarPlanilha('POST', corpo)
+    return chamarPlanilha('POST', corpo)
+        .then(r => { if (opc.aoOk) opc.aoOk(r); })
         .catch(e => {
             falhou = true;
-            toast('Não foi possível gravar na planilha: ' + e.message + '. A tela volta a mostrar o que está na planilha.', true);
+            if (opc.aoErro) opc.aoErro(e);
+            else toast('Não foi possível gravar na planilha: ' + e.message + '. A tela volta a mostrar o que está na planilha.', true);
         })
         .finally(() => {
             escritasPendentes--;
@@ -162,8 +169,21 @@ function colunaOuAviso(campo, nome) {
     return col;
 }
 
+// Venda ainda na fila: a mudança vai junto quando ela for enviada
+function atualizarNaFila(id, extra, campo, valor) {
+    const i = filaEnvio.find(x => x.id === id);
+    if (!i) return false;
+    Object.assign(i.extra, extra);
+    const col = mapaPlanilha[campo];
+    if (col) { i.campos = { ...(i.campos || {}), [col]: valor }; if (i.envio) i.envio.campos = i.campos; }
+    salvarFila();
+    return true;
+}
+
 function planilhaStatus(ids, status) {
     if (!modoPlanilha) return;
+    ids = ids.filter(id => !atualizarNaFila(id, { status }, 'status', STATUS[status].label));
+    if (!ids.length) return;
     const col = colunaOuAviso('status', 'Situação');
     if (!col) return;
     enviarParaPlanilha({ acao: 'linhas', alteracoes: ids.map(id => ({ id, campos: { [col]: STATUS[status].label } })) });
@@ -171,6 +191,7 @@ function planilhaStatus(ids, status) {
 
 function planilhaObs(id, texto) {
     if (!modoPlanilha) return;
+    if (atualizarNaFila(id, { obs: texto }, 'obs', texto)) return;
     const col = colunaOuAviso('obs', 'Observação');
     if (!col) return;
     enviarParaPlanilha({ acao: 'linhas', alteracoes: [{ id, campos: { [col]: texto } }] });
@@ -214,8 +235,118 @@ function planilhaAdicionar(r, extra) {
     if (!colTelPlanilha && extra.tels.length) avisos.push('Telefone');
     if (avisos.length) toast(`A planilha não tem coluna de ${avisos.join(', ')}: isso ficou só nesta tela.`, true);
 
-    enviarParaPlanilha({ acao: 'adicionar', linhas: [{ id: r.id, colData: mapaPlanilha.data, data: isoDia(r.data), campos }] });
+    filaEnvio.push({
+        id: r.id,
+        linha: { ...r, data: isoDia(r.data) },
+        extra: { status: extra.status, obs: extra.obs, specs: extra.specs, tels: extra.tels },
+        envio: { id: r.id, colData: mapaPlanilha.data, data: isoDia(r.data), campos },
+        campos,
+        erro: ''
+    });
+    salvarFila();
+    enviarFila(true);
 }
+
+/* ---------- Fila de vendas lançadas ----------
+   A venda só sai da fila quando aparece na planilha. Se a gravação falhar,
+   ela continua guardada neste navegador, aparece na tabela como "não
+   enviada" e o site tenta de novo a cada sincronização. */
+let filaEnvio = [];
+let enviandoFila = false;
+let ultimaTentativaFila = 0;
+
+function salvarFila() {
+    try { localStorage.setItem(FILA_KEY, JSON.stringify(filaEnvio)); }
+    catch (e) { toast('Não foi possível guardar a venda neste navegador.', true); }
+}
+
+function carregarFila() {
+    try { filaEnvio = JSON.parse(localStorage.getItem(FILA_KEY)) || []; }
+    catch (e) { filaEnvio = []; }
+}
+
+function motivoFalha(msg) {
+    if (/acao desconhecida|ação desconhecida/i.test(msg))
+        return 'o Apps Script da planilha está na versão antiga e ainda não sabe adicionar vendas. Cole o Codigo.gs novo e publique uma nova versão (passo a passo no LEIA-ME do apps-script)';
+    return msg;
+}
+
+function enviarFila(manual = false) {
+    if (!modoPlanilha || enviandoFila) return;
+    const itens = filaEnvio.filter(i => i.envio);
+    if (!itens.length) { renderFila(); return; }
+    enviandoFila = true;
+    ultimaTentativaFila = Date.now();
+    enviarParaPlanilha({ acao: 'adicionar', linhas: itens.map(i => i.envio) }, {
+        aoOk: () => {
+            // Enviada: some da fila quando a próxima leitura trouxer a linha
+            itens.forEach(i => { i.enviadaEm = Date.now(); i.erro = ''; delete i.envio; });
+            salvarFila();
+            if (manual) toast(itens.length === 1 ? 'Venda gravada na planilha.' : `${itens.length} vendas gravadas na planilha.`);
+        },
+        aoErro: e => {
+            const primeiraVez = itens.some(i => !i.erro);
+            itens.forEach(i => { i.erro = e.message; });
+            salvarFila();
+            if (manual || primeiraVez) toast(`A venda não foi para a planilha: ${motivoFalha(e.message)}. Ela ficou guardada neste navegador.`, true);
+        }
+    }).finally(() => { enviandoFila = false; renderFila(); });
+}
+
+// Depois de ler a planilha: tira da fila o que já chegou e devolve à tela o que falta
+function aplicarFila() {
+    if (!filaEnvio.length) return;
+    const naPlanilha = new Set(dados.map(r => r.id));
+    const hoje = inicioDoDia(new Date());
+    filaEnvio = filaEnvio.filter(i => {
+        if (naPlanilha.has(i.id)) return false;
+        // Gravada há mais de 2 minutos e não apareceu: tenta de novo
+        if (!i.envio && i.enviadaEm && Date.now() - i.enviadaEm > 120000) {
+            i.envio = { id: i.id, colData: mapaPlanilha.data, data: i.linha.data, campos: i.campos || {} };
+            i.erro = 'a venda não apareceu na planilha depois de gravada';
+        }
+        return true;
+    });
+    salvarFila();
+    filaEnvio.forEach(i => {
+        const data = paraData(i.linha.data);
+        dados.push({ ...i.linha, data, dias: Math.max(0, Math.round((hoje - data) / 864e5)), naoEnviada: !!i.envio || !!i.erro });
+        if (i.extra.status !== 'pendente' || i.extra.obs) registrar(i.id, { status: i.extra.status, obs: i.extra.obs });
+        const chave = chavePeca(i.linha);
+        if (chave && !temSpecs(pecas[chave] || {})) gravarSpecs(chave, i.extra.specs || {});
+        if (i.linha.codCliente && i.extra.tels && i.extra.tels.length && !numeros[i.linha.codCliente]) numeros[i.linha.codCliente] = i.extra.tels;
+    });
+}
+
+function descartarDaFila(id) {
+    const i = filaEnvio.find(x => x.id === id);
+    if (!i || !confirm(`Descartar a venda de ${i.linha.cliente} (${i.linha.peca}) que não chegou na planilha? Ela será apagada deste navegador.`)) return;
+    filaEnvio = filaEnvio.filter(x => x.id !== id);
+    salvarFila();
+    dados = dados.filter(r => r.id !== id);
+    montarDashboard();
+}
+
+function renderFila() {
+    const el = document.getElementById('filaAviso');
+    if (!el) return;
+    const comErro = filaEnvio.filter(i => i.erro);
+    if (!modoPlanilha || !comErro.length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+    const n = comErro.length;
+    el.classList.remove('hidden');
+    el.innerHTML = `<div><b>${n} ${n === 1 ? 'venda lançada não chegou' : 'vendas lançadas não chegaram'} na planilha.</b>
+        ${n === 1 ? 'Ela está guardada neste navegador e marcada' : 'Elas estão guardadas neste navegador e marcadas'} como “não enviada” na tabela. O site tenta de novo a cada 30 segundos.
+        <span class="filaMotivo">Motivo: ${esc(motivoFalha(comErro[0].erro))}.</span></div>
+        <button class="btn ghost" onclick="reenviarFila()"${enviandoFila ? ' disabled' : ''}>${enviandoFila ? 'Enviando…' : 'Tentar de novo'}</button>`;
+}
+
+function reenviarFila() {
+    filaEnvio.forEach(i => {
+        if (!i.envio) i.envio = { id: i.id, colData: mapaPlanilha.data, data: i.linha.data, campos: i.campos || {} };
+    });
+    enviarFila(true);
+}
+
 
 /* ---------- Tela ---------- */
 function horaCurta(d) { return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
@@ -304,6 +435,7 @@ function iniciarPlanilha() {
     lerConexaoDoLink();
     if (!carregarConexao()) { renderStatusPlanilha(); return false; }
     modoPlanilha = true;
+    carregarFila();
     renderStatusPlanilha();
     sincronizar();
     iniciarSync();

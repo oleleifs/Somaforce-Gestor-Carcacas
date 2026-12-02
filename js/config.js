@@ -49,6 +49,7 @@ const NUMEROS_KEY = STORAGE_KEY + '_numeros';
 const PLANILHA_KEY = STORAGE_KEY + '_planilha';
 const COL_ID_PLANILHA = 'ID (não editar)';   // mesma coluna do Apps Script
 const INTERVALO_SYNC = 30000;                // busca novidades da planilha a cada 30 s
+const FILA_KEY = STORAGE_KEY + '_fila';      // vendas lançadas que ainda não chegaram na planilha
 
 // Situações possíveis de cada venda (sem registro = pendente)
 const STATUS = {

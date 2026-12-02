@@ -99,4 +99,5 @@ document.getElementById('tbody').addEventListener('click', e => {
     else if (b.dataset.acao === 'peca') abrirPeca(id);
     else if (b.dataset.acao === 'excluir') setStatus([id], 'excluida');
     else if (b.dataset.acao === 'restaurar') setStatus([id], 'pendente');
+    else if (b.dataset.acao === 'descartar') descartarDaFila(id);
 });
