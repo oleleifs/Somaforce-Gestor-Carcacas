@@ -79,7 +79,9 @@ function carregar() {
 }
 
 function limparDados() {
-    if (!confirm('Remover as vendas importadas deste navegador? Situações e observações ficam guardadas e voltam ao reimportar a mesma planilha.')) return;
+    const nLanc = dados.filter(r => r.manual).length;
+    const avisoLanc = nLanc ? ` Atenção: ${nLanc} ${nLanc === 1 ? 'venda lançada' : 'vendas lançadas'} pelo site também ${nLanc === 1 ? 'será apagada' : 'serão apagadas'}. Exporte para Excel antes, se quiser guardar.` : '';
+    if (!confirm('Remover as vendas importadas deste navegador? Situações e observações ficam guardadas e voltam ao reimportar a mesma planilha.' + avisoLanc)) return;
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     dados = []; filtrados = []; meta = null;
     document.getElementById('dash').classList.add('hidden');

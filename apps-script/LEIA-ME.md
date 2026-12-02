@@ -7,6 +7,8 @@ baixar, importar e exportar o .xlsx.
   volta para a aba do navegador e quando clica em **Sincronizar agora**.
 - **Do site para o Sheets:** situação, observação e medidas da peça são gravadas na
   hora, na linha certa. As medidas vão para todas as linhas com o mesmo código de peça.
+- **Vendas novas:** o botão **+ Nova venda** do site grava uma linha nova, logo abaixo
+  da última venda da aba.
 - Números dos clientes, vendedores, marcas etc. são editados no próprio Sheets e
   aparecem no site.
 
@@ -46,6 +48,12 @@ baixar, importar e exportar o .xlsx.
   Linha nova ou copiada ganha um ID sozinha.
 - **Situação:** o site grava exatamente *Pendente*, *Em andamento*, *Concluída*,
   *Inconclusiva* ou *Excluída*. Deixe essas cinco opções na lista suspensa da coluna Situação.
+- **Vendas lançadas pelo site:** entram na primeira linha livre abaixo da última venda.
+  O script preenche só as colunas que o site conhece (data, cliente, peça, medidas,
+  telefone etc.); fórmulas e listas suspensas das outras colunas daquela linha continuam.
+  Se a coluna Data estiver sem formato, ela recebe dd/mm/aaaa.
+- **Atualizou para a versão com "Nova venda"?** Cole o `Codigo.gs` novo e publique uma
+  nova versão (item abaixo). Sem isso, o site mostra "Ação desconhecida: adicionar".
 - **Dias desde a venda:** o site calcula sozinho a partir da Data e não mexe nessa coluna.
 - **Alterou o script depois?** Use **Implantar → Gerenciar implantações → editar (lápis)
   → Versão: Nova versão → Implantar**. Assim o link continua o mesmo.

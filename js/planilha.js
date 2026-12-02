@@ -8,6 +8,7 @@
 
 let conexao = null;          // { url, chave }
 let mapaPlanilha = {};       // campo interno -> cabeçalho da planilha (para gravar)
+let colTelPlanilha = '';     // coluna de telefone da aba de vendas (se houver)
 let infoPlanilha = null;     // { planilha, aba }
 let ultimaSync = null;
 let erroSync = '';
@@ -89,6 +90,7 @@ function aplicarDadosDaPlanilha(r) {
     Object.values(pecas).forEach(p => delete p.atualizadoEm);
 
     mapaPlanilha = { ...res.mapa, ...res.mapaPeca };
+    colTelPlanilha = colunasTelefone(r.cabecalhos, [...Object.values(mapaPlanilha), COL_ID_PLANILHA])[0] || '';
     infoPlanilha = { planilha: r.planilha, aba: r.aba };
     meta = { arquivo: `Planilha Google "${r.planilha}"`, importadoEm: new Date().toISOString() };
     montarDashboard();
@@ -187,6 +189,32 @@ function planilhaPeca(chave, valores) {
         return;
     }
     enviarParaPlanilha({ acao: 'peca', colCodigo: mapaPlanilha.codPeca, codigo: chave.slice(2), campos });
+}
+
+// Nova venda lançada no site: vira uma linha nova na planilha
+function planilhaAdicionar(r, extra) {
+    if (!modoPlanilha) return;
+    const campos = {};
+    const por = (campo, valor) => { if (mapaPlanilha[campo] && valor !== '' && valor != null) campos[mapaPlanilha[campo]] = valor; };
+    por('codCliente', r.codCliente);
+    por('cliente', r.cliente);
+    por('venda', r.venda);
+    por('codPeca', r.codPeca);
+    por('peca', r.peca);
+    por('marca', r.marca === '(sem marca)' ? '' : r.marca);
+    por('vendedor', r.vendedor);
+    por('status', STATUS[extra.status].label);
+    por('obs', extra.obs);
+    CAMPOS_PECA.forEach(c => por(c.campo, extra.specs[c.campo]));
+    if (colTelPlanilha && extra.tels.length) campos[colTelPlanilha] = extra.tels.map(formatarTelefone).join(' / ');
+
+    const avisos = [];
+    if (!mapaPlanilha.status && extra.status !== 'pendente') avisos.push('Situação');
+    if (!mapaPlanilha.obs && extra.obs) avisos.push('Observação');
+    if (!colTelPlanilha && extra.tels.length) avisos.push('Telefone');
+    if (avisos.length) toast(`A planilha não tem coluna de ${avisos.join(', ')}: isso ficou só nesta tela.`, true);
+
+    enviarParaPlanilha({ acao: 'adicionar', linhas: [{ id: r.id, colData: mapaPlanilha.data, data: isoDia(r.data), campos }] });
 }
 
 /* ---------- Tela ---------- */

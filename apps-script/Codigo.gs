@@ -5,7 +5,8 @@
 
    O site usa este script para:
    - LER a aba de vendas (GET), e
-   - GRAVAR situação, observação e medidas da peça (POST).
+   - GRAVAR situação, observação e medidas da peça (POST), e
+   - ACRESCENTAR vendas lançadas pelo site (POST, ação 'adicionar').
 
    O script cria sozinho uma coluna de ID no fim da aba. Ela identifica cada
    linha para o site gravar no lugar certo — não apague nem edite essa coluna.
@@ -52,6 +53,7 @@ function doGet(e) {
 // Corpo (JSON):
 //   { chave, acao: 'linhas', alteracoes: [{ id, campos: { 'Situação': 'Concluída' } }] }
 //   { chave, acao: 'peca', colCodigo: 'Cód. Peça', codigo: '21804', campos: { 'MM do casco': '380MM' } }
+//   { chave, acao: 'adicionar', linhas: [{ id, colData: 'Data', data: '2026-12-02', campos: { 'Nome Cliente': '...' } }] }
 function doPost(e) {
   return responder(() => {
     const req = JSON.parse(e.postData.contents);
@@ -68,6 +70,8 @@ function doPost(e) {
         if (i < 0) throw new Error('Coluna não encontrada na planilha: ' + nome);
         return i + 1;
       };
+      if (req.acao === 'adicionar') return { adicionadas: adicionarLinhas(sh, cabecalhos, coluna, req.linhas || []) };
+
       const total = Math.max(sh.getLastRow() - 1, 0);
       if (!total) return { alteradas: 0 };
 
@@ -109,6 +113,34 @@ function doPost(e) {
       trava.releaseLock();
     }
   });
+}
+
+
+/* ---------- Vendas lançadas pelo site ---------- */
+// Escreve logo abaixo da última venda, só nas colunas informadas: fórmulas e
+// listas suspensas das outras colunas da linha continuam como estão.
+function adicionarLinhas(sh, cabecalhos, coluna, linhas) {
+  const ehLinha = linhaTemDados(cabecalhos);
+  const total = Math.max(sh.getLastRow() - 1, 0);
+  let ultima = 1;
+  if (total) {
+    const valores = sh.getRange(2, 1, total, cabecalhos.length).getValues();
+    for (let i = valores.length - 1; i >= 0; i--) if (ehLinha(valores[i])) { ultima = i + 2; break; }
+  }
+  const colId = coluna(COL_ID);
+  linhas.forEach((l, n) => {
+    const linha = ultima + 1 + n;
+    Object.keys(l.campos || {}).forEach(campo => sh.getRange(linha, coluna(campo)).setValue(l.campos[campo]));
+    if (l.colData && l.data) {
+      const p = String(l.data).split('-').map(Number);
+      const celula = sh.getRange(linha, coluna(l.colData));
+      celula.setValue(new Date(p[0], p[1] - 1, p[2]));
+      if (!celula.getNumberFormat() || celula.getNumberFormat() === 'General') celula.setNumberFormat('dd/mm/yyyy');
+    }
+    sh.getRange(linha, colId).setValue(l.id || Utilities.getUuid().slice(0, 8));
+  });
+  SpreadsheetApp.flush();
+  return linhas.length;
 }
 
 

@@ -46,6 +46,7 @@ document.getElementById('relTela').addEventListener('click', usarFiltrosDaTela);
 document.getElementById('relLimpar').addEventListener('click', limparFiltrosRelatorio);
 
 montarCamposPeca();
+montarNovaVenda();
 carregarPecas();
 carregarNumeros();
 // Planilha Google

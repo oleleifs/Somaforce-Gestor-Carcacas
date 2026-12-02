@@ -101,9 +101,15 @@ function processExcelData(bruto, nomeArquivo, avisoExtra = '') {
     const res = lerLinhasVendas(bruto);
     if (res.erro) { toast(res.erro, true); return; }
     const { descartadas, nNumVendas } = res;
+    const lancadas = dados.filter(r => r.manual);
+    const nImportadas = res.linhas.length;
     dados = res.linhas;
     dados.forEach(r => delete r._idPlanilha);
     gerarIds(dados);
+    // Vendas lançadas no site continuam, a não ser que a planilha já traga a mesma venda
+    const ids = new Set(dados.map(r => r.id));
+    const mantidas = lancadas.filter(r => !ids.has(r.id));
+    dados.push(...mantidas);
     aplicarAcompDaPlanilha(dados);
     aplicarPecasDaPlanilha(dados);
 
@@ -112,8 +118,9 @@ function processExcelData(bruto, nomeArquivo, avisoExtra = '') {
     resetarFiltros();
     montarDashboard();
 
-    let msg = `${dados.length} ${dados.length === 1 ? 'linha importada' : 'linhas importadas'}.`;
+    let msg = `${nImportadas} ${nImportadas === 1 ? 'linha importada' : 'linhas importadas'}.`;
     if (descartadas) msg += ` ${descartadas} sem data válida foram ignoradas.`;
+    if (mantidas.length) msg += ` ${mantidas.length} ${mantidas.length === 1 ? 'venda lançada' : 'vendas lançadas'} no site ${mantidas.length === 1 ? 'foi mantida' : 'foram mantidas'}.`;
     if (nNumVendas && !avisoExtra) msg += ` ${nNumVendas} ${nNumVendas === 1 ? 'cliente' : 'clientes'} com número.`;
     toast(msg + avisoExtra);
 }

@@ -1224,3 +1224,164 @@ th.chk input {
 .plConectada .lnk {
     margin-top: 12px;
 }
+
+/* ---------- Nova venda ---------- */
+.nvDialog {
+    width: min(780px, calc(100% - 32px));
+    max-height: calc(100vh - 32px);
+}
+
+.nvSub {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: .95rem;
+    color: #ddd;
+    margin: 18px 0 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+.nvSub:first-of-type {
+    border-top: none;
+    padding-top: 0;
+    margin-top: 6px;
+}
+
+.nvGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.nvGrid .f {
+    min-width: 0;
+}
+
+.nvWide {
+    grid-column: span 2;
+}
+
+.nvSpecs {
+    margin-top: 12px;
+}
+
+.nvFull {
+    grid-column: 1 / -1;
+}
+
+.nvGrid .f label em {
+    font-style: normal;
+    color: #6d6d6d;
+}
+
+.nvTag {
+    font-family: 'Libre Franklin', sans-serif;
+    font-size: .72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+}
+
+.nvTag:empty {
+    display: none;
+}
+
+.nvTag.ok {
+    background: rgba(63, 163, 107, .15);
+    color: #9fe0bb;
+    border: 1px solid rgba(63, 163, 107, .5);
+}
+
+.nvTag.novo {
+    background: rgba(217, 164, 65, .15);
+    color: #f3d59b;
+    border: 1px solid rgba(217, 164, 65, .5);
+}
+
+.nvBtns {
+    flex-wrap: wrap;
+}
+
+/* Menu suspenso de cliente e peça */
+.cbBox {
+    position: relative;
+}
+
+.cbBox input {
+    width: 100%;
+}
+
+.cbList {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 264px;
+    overflow-y: auto;
+    list-style: none;
+    background: #242424;
+    border: 1px solid #3a3a3a;
+    border-radius: 6px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .55);
+    padding: 4px;
+}
+
+.cbItem {
+    padding: 8px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: .88rem;
+    line-height: 1.3;
+}
+
+.cbItem b {
+    display: block;
+    font-weight: 600;
+    color: #fff;
+}
+
+.cbItem span {
+    display: block;
+    font-size: .76rem;
+    color: #8f8f8f;
+    margin-top: 2px;
+}
+
+.cbItem:hover,
+.cbItem.on {
+    background: #333;
+}
+
+.cbNovo {
+    color: #ff9ea4;
+    font-weight: 600;
+    border-top: 1px solid #353535;
+    margin-top: 4px;
+    border-radius: 0 0 4px 4px;
+}
+
+.cbNovo:hover,
+.cbNovo.on {
+    background: rgba(200, 35, 45, .2);
+}
+
+.cbMais,
+.cbVazio {
+    padding: 8px 10px;
+    font-size: .78rem;
+    color: #777;
+}
+
+@media (max-width: 640px) {
+    .nvGrid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .nvWide {
+        grid-column: span 2;
+    }
+}

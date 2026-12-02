@@ -21,7 +21,8 @@
                 <p class="meta" id="metaImport"></p>
             </div>
             <div class="actions">
-                <button class="btn" id="btnImportar" onclick="importarDados()">Atualizar vendas</button>
+                <button class="btn" id="btnNovaVenda" onclick="abrirNovaVenda()">+ Nova venda</button>
+                <button class="btn ghost" id="btnImportar" onclick="importarDados()">Atualizar vendas</button>
                 <button class="btn hidden" id="btnSync" onclick="sincronizar(true)">Sincronizar agora</button>
                 <button class="btn ghost" id="btnPlanilha" onclick="abrirPlanilhaDialog()"><i class="dot" aria-hidden="true"></i>Planilha Google</button>
                 <button class="btn ghost hidden" id="btnRelatorio" onclick="abrirRelatorio()">Gerar relatório (PDF)</button>
@@ -42,6 +43,7 @@
             <div class="emptyBtns">
                 <button class="btn" id="emptyImportar" onclick="importarDados()">Importar planilha</button>
                 <button class="btn ghost" onclick="abrirPlanilhaDialog()">Conectar planilha Google</button>
+                <button class="btn ghost" onclick="abrirNovaVenda()">Lançar venda manualmente</button>
             </div>
         </section>
 
@@ -226,6 +228,49 @@
         </div>
     </dialog>
 
+    <dialog class="obsDialog nvDialog" id="nvDialog" aria-labelledby="nvTitulo">
+        <h3 id="nvTitulo">Nova venda</h3>
+        <p class="obsInfo" id="nvInfo"></p>
+
+        <h4 class="nvSub">Venda</h4>
+        <div class="nvGrid">
+            <div class="f"><label for="nvData">Data</label><input type="text" id="nvData" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10"></div>
+            <div class="f"><label for="nvVenda">Nº da venda</label><input type="text" id="nvVenda" inputmode="numeric" autocomplete="off" placeholder="Ex.: 4750790"></div>
+            <div class="f"><label for="nvVendedor">Vendedor</label><input type="text" id="nvVendedor" list="nvVendedores" autocomplete="off"></div>
+        </div>
+
+        <h4 class="nvSub">Cliente <span class="nvTag" id="nvClienteTag"></span></h4>
+        <div class="nvGrid">
+            <div class="f nvWide"><label for="nvCliente">Nome do cliente</label><input type="text" id="nvCliente" placeholder="Digite o nome ou o código para buscar"></div>
+            <div class="f"><label for="nvCodCliente">Cód. cliente</label><input type="text" id="nvCodCliente" inputmode="numeric" autocomplete="off"></div>
+            <div class="f nvFull"><label for="nvTelefone">Telefone</label><input type="text" id="nvTelefone" inputmode="tel" autocomplete="off" placeholder="(48) 99999-8888 · mais de um: separe com /"></div>
+        </div>
+
+        <h4 class="nvSub">Peça <span class="nvTag" id="nvPecaTag"></span></h4>
+        <div class="nvGrid">
+            <div class="f nvWide"><label for="nvPeca">Nome da peça</label><input type="text" id="nvPeca" placeholder="Digite o nome ou o código para buscar"></div>
+            <div class="f"><label for="nvCodPeca">Cód. peça</label><input type="text" id="nvCodPeca" autocomplete="off"></div>
+        </div>
+        <div class="nvGrid nvSpecs" id="nvSpecs">
+            <div class="f"><label for="nvMarca">Marca</label><input type="text" id="nvMarca" list="nvMarcas" autocomplete="off"></div>
+        </div>
+
+        <h4 class="nvSub">Acompanhamento</h4>
+        <div class="nvGrid">
+            <div class="f"><label for="nvSituacao">Situação</label><select id="nvSituacao"></select></div>
+            <div class="f nvWide"><label for="nvObs">Observação</label><input type="text" id="nvObs" autocomplete="off" placeholder="Opcional"></div>
+        </div>
+
+        <datalist id="nvVendedores"></datalist>
+        <datalist id="nvMarcas"></datalist>
+        <p class="plErro" id="nvErro" role="alert"></p>
+        <div class="obsBtns nvBtns">
+            <button class="btn ghost" id="nvCancelar">Cancelar</button>
+            <button class="btn ghost" id="nvSalvarOutra" title="Mantém data, nº da venda, cliente e vendedor">Salvar e lançar outro item</button>
+            <button class="btn" id="nvSalvar">Salvar venda</button>
+        </div>
+    </dialog>
+
     <div class="toast" id="toast"></div>
 
     <!-- Bibliotecas -->
@@ -249,6 +294,7 @@
     <script src="js/clientes.js"></script>
     <script src="js/relatorio.js"></script>
     <script src="js/planilha.js"></script>
+    <script src="js/novavenda.js"></script>
     <script src="js/app.js"></script>
 </body>
 
