@@ -58,6 +58,8 @@ function atualizar() {
     renderCharts();
     renderRankClientes();
     renderTabela();
+    renderContagemVisoes();
+    if (visao === 'clientes') renderClientes();
 }
 
 function renderKPIs() {

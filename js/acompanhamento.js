@@ -4,6 +4,12 @@
    ========================================================= */
 
 function statusDe(r) { return (acomp[r.id] && acomp[r.id].status) || 'pendente'; }
+
+// Data em que a carcaça voltou (Date) ou null. Só existe para vendas concluídas.
+function devolucaoDe(r) {
+    const a = acomp[r.id];
+    return a && a.status === 'concluida' && a.devolvidaEm ? paraData(a.devolvidaEm) : null;
+}
 function obsDe(r) { return (acomp[r.id] && acomp[r.id].obs) || ''; }
 
 function registrar(id, mudancas) {
@@ -15,7 +21,13 @@ function registrar(id, mudancas) {
 }
 
 function setStatus(ids, status) {
-    ids.forEach(id => registrar(id, { status }));
+    const hoje = isoDia(new Date());
+    ids.forEach(id => {
+        const a = acomp[id] || {};
+        // Concluída: guarda o dia da devolução (mantém a data se já estava concluída)
+        const devolvidaEm = status === 'concluida' ? (a.status === 'concluida' && a.devolvidaEm) || hoje : undefined;
+        registrar(id, { status, devolvidaEm });
+    });
     salvarAcomp();
     planilhaStatus(ids, status);
     const n = ids.length;

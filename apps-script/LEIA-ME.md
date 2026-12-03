@@ -48,12 +48,19 @@ baixar, importar e exportar o .xlsx.
   Linha nova ou copiada ganha um ID sozinha.
 - **Situação:** o site grava exatamente *Pendente*, *Em andamento*, *Concluída*,
   *Inconclusiva* ou *Excluída*. Deixe essas cinco opções na lista suspensa da coluna Situação.
+  Se faltar alguma, o script acrescenta sozinho na primeira vez que precisar. Se a lista
+  tiver cores, confira depois se as opções novas ficaram com a cor que você quer.
+  Isso vale para qualquer coluna com lista suspensa (vendedor, marca etc.).
 - **Vendas lançadas pelo site:** entram na primeira linha livre abaixo da última venda.
   O script preenche só as colunas que o site conhece (data, cliente, peça, medidas,
   telefone etc.); fórmulas e listas suspensas das outras colunas daquela linha continuam.
   Se a coluna Data estiver sem formato, ela recebe dd/mm/aaaa.
 - **Atualizou para a versão com "Nova venda"?** Cole o `Codigo.gs` novo e publique uma
   nova versão (item abaixo). Sem isso, o site mostra "Ação desconhecida: adicionar".
+- **Data devolução (opcional, recomendada):** crie uma coluna com esse nome na aba de
+  vendas. Quando uma venda é marcada como Concluída no site, ele grava ali o dia da
+  devolução. É com essa data que a aba Clientes calcula a média de dias até devolver.
+  Para vendas antigas, você pode preencher a data à mão.
 - **Dias desde a venda:** o site calcula sozinho a partir da Data e não mexe nessa coluna.
 - **Alterou o script depois?** Use **Implantar → Gerenciar implantações → editar (lápis)
   → Versão: Nova versão → Implantar**. Assim o link continua o mesmo.

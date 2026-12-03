@@ -90,6 +90,7 @@ function lerLinhasVendas(bruto) {
             dias: Math.max(0, Math.round((hoje - data) / 864e5)),
             _status: texto(l[mapa.status]),
             _obs: texto(l[mapa.obs]),
+            _devolucao: (d => d ? isoDia(d) : '')(mapa.devolucao ? paraData(l[mapa.devolucao]) : null),
             _specs: Object.fromEntries(Object.entries(mapaPeca).map(([campo, h]) => [campo, textoSpec(l[h])])),
             _idPlanilha: texto(l[COL_ID_PLANILHA])
         };
@@ -106,10 +107,12 @@ function processExcelData(bruto, nomeArquivo, avisoExtra = '') {
     dados = res.linhas;
     dados.forEach(r => delete r._idPlanilha);
     gerarIds(dados);
+    dados.forEach(r => { r.cliOrig = chaveDoCliente(r); }); // nome/código como vieram da planilha
     // Vendas lançadas no site continuam, a não ser que a planilha já traga a mesma venda
     const ids = new Set(dados.map(r => r.id));
     const mantidas = lancadas.filter(r => !ids.has(r.id));
     dados.push(...mantidas);
+    aplicarCadastroCli(dados); // nomes/códigos editados na aba Clientes
     aplicarAcompDaPlanilha(dados);
     aplicarPecasDaPlanilha(dados);
 

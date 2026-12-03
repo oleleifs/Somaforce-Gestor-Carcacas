@@ -318,7 +318,7 @@ function salvarNovaVenda(outra) {
     // Telefones do cliente (substituem os anteriores daquele código)
     if (r.codCliente && ok.tels.length) numeros[r.codCliente] = ok.tels;
 
-    if (f.status !== 'pendente' || f.obs) registrar(r.id, { status: f.status, obs: f.obs });
+    if (f.status !== 'pendente' || f.obs) registrar(r.id, { status: f.status, obs: f.obs, devolvidaEm: f.status === 'concluida' ? isoDia(new Date()) : undefined });
     dados.push(r);
 
     if (modoPlanilha) {

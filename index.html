@@ -49,6 +49,12 @@
 
         <!-- Dashboard -->
         <div id="dash" class="hidden">
+            <nav class="views" role="tablist" aria-label="Visão">
+                <button class="viewBtn on" role="tab" aria-selected="true" data-visao="vendas">Vendas <b id="vwVendas"></b></button>
+                <button class="viewBtn" role="tab" aria-selected="false" data-visao="clientes">Clientes <b id="vwClientes"></b></button>
+            </nav>
+
+            <div id="viewVendas">
             <section class="filters">
                 <div class="f"><label for="fDe">De</label><input type="text" id="fDe" placeholder="dd/mm/aaaa"
                         inputmode="numeric" maxlength="10"></div>
@@ -154,6 +160,39 @@
                     <button class="btn ghost" id="pgNext">Próxima</button>
                 </div>
             </section>
+            </div>
+
+            <!-- Aba Clientes -->
+            <div id="viewClientes" class="hidden">
+                <section class="kpis cliKpis">
+                    <div class="kpi"><div class="v" id="kcTotal">0</div><div class="l">Clientes</div><div class="s" id="kcTotalSub"></div></div>
+                    <div class="kpi"><div class="v" id="kcExito">–</div><div class="l">Êxito nas devoluções</div><div class="s" id="kcExitoSub"></div></div>
+                    <div class="kpi"><div class="v" id="kcMedia">–</div><div class="l">Média até devolver</div><div class="s" id="kcMediaSub"></div></div>
+                    <div class="kpi alert"><div class="v" id="kcRisco">0</div><div class="l">Clientes em risco</div><div class="s" id="kcRiscoSub"></div></div>
+                </section>
+
+                <p class="cliAviso hidden" id="cliAviso"></p>
+
+                <section class="filters cliFiltros">
+                    <div class="f grow"><label for="cfBusca">Buscar cliente</label><input type="search" id="cfBusca" placeholder="Nome, código ou telefone"></div>
+                    <div class="f"><label for="cfVend">Vendedor</label><select id="cfVend"></select></div>
+                    <div class="f"><label for="cfOrdem">Ordenar por</label>
+                        <select id="cfOrdem">
+                            <option value="prioridade">Prioridade (risco primeiro)</option>
+                            <option value="abertas">Mais carcaças em aberto</option>
+                            <option value="exitoMenor">Menor êxito</option>
+                            <option value="exitoMaior">Maior êxito</option>
+                            <option value="lento">Mais demora para devolver</option>
+                            <option value="itens">Mais carcaças compradas</option>
+                            <option value="recente">Compra mais recente</option>
+                            <option value="nome">Nome (A–Z)</option>
+                        </select></div>
+                    <div class="tabs" id="cliSelos" aria-label="Filtrar por selo"></div>
+                </section>
+
+                <div class="cliGrid" id="cliGrid"></div>
+                <div class="cliMaisBox"><button class="btn ghost hidden" id="cliMais"></button></div>
+            </div>
         </div>
     </main>
 
@@ -272,6 +311,39 @@
         </div>
     </dialog>
 
+    <dialog class="obsDialog nvDialog cliDialog" id="cliDialog" aria-labelledby="cdNomeTit">
+        <div class="cdTopo">
+            <h3 id="cdNomeTit"></h3>
+            <span class="selo" id="cdSelo"></span>
+        </div>
+        <p class="obsInfo" id="cdInfo"></p>
+
+        <h4 class="nvSub">Dados do cliente</h4>
+        <div class="nvGrid">
+            <div class="f nvWide"><label for="cdNome">Nome</label><input type="text" id="cdNome" autocomplete="off"></div>
+            <div class="f"><label for="cdCod">Código</label><input type="text" id="cdCod" inputmode="numeric" autocomplete="off"></div>
+            <div class="f nvFull"><label for="cdTel">Telefones</label><input type="text" id="cdTel" inputmode="tel" autocomplete="off" placeholder="(48) 99999-8888 · mais de um: separe com /"></div>
+        </div>
+        <p class="cdOnde" id="cdOnde"></p>
+
+        <h4 class="nvSub">Indicadores</h4>
+        <div class="cdStats" id="cdStats"></div>
+        <div class="cdListas">
+            <div><h5>Peças mais compradas</h5><ul class="cdTop" id="cdPecas"></ul></div>
+            <div><h5>Vendedores</h5><ul class="cdTop" id="cdVends"></ul></div>
+        </div>
+
+        <h4 class="nvSub" id="cdAbertasTit">Carcaças em aberto</h4>
+        <div class="cdAbertas" id="cdAbertas"></div>
+
+        <p class="plErro" id="cdErro" role="alert"></p>
+        <div class="obsBtns nvBtns">
+            <button class="btn ghost" id="cdVendas">Ver vendas na tabela</button>
+            <button class="btn ghost" id="cdCancelar">Cancelar</button>
+            <button class="btn" id="cdSalvar">Salvar alterações</button>
+        </div>
+    </dialog>
+
     <div class="toast" id="toast"></div>
 
     <!-- Bibliotecas -->
@@ -296,6 +368,7 @@
     <script src="js/relatorio.js"></script>
     <script src="js/planilha.js"></script>
     <script src="js/novavenda.js"></script>
+    <script src="js/clientesview.js"></script>
     <script src="js/app.js"></script>
 </body>
 

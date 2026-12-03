@@ -152,7 +152,7 @@ function enviarParaPlanilha(corpo, opc = {}) {
         .catch(e => {
             falhou = true;
             if (opc.aoErro) opc.aoErro(e);
-            else toast('Não foi possível gravar na planilha: ' + e.message + '. A tela volta a mostrar o que está na planilha.', true);
+            else toast('Não foi possível gravar na planilha: ' + motivoFalha(e.message) + '. A tela volta a mostrar o que está na planilha.', true);
         })
         .finally(() => {
             escritasPendentes--;
@@ -182,11 +182,18 @@ function atualizarNaFila(id, extra, campo, valor) {
 
 function planilhaStatus(ids, status) {
     if (!modoPlanilha) return;
-    ids = ids.filter(id => !atualizarNaFila(id, { status }, 'status', STATUS[status].label));
+    const devol = id => (status === 'concluida' && acomp[id] && acomp[id].devolvidaEm) || '';
+    ids = ids.filter(id => {
+        if (!atualizarNaFila(id, { status }, 'status', STATUS[status].label)) return true;
+        atualizarNaFila(id, {}, 'devolucao', devol(id));
+        return false;
+    });
     if (!ids.length) return;
     const col = colunaOuAviso('status', 'Situação');
     if (!col) return;
-    enviarParaPlanilha({ acao: 'linhas', alteracoes: ids.map(id => ({ id, campos: { [col]: STATUS[status].label } })) });
+    // A coluna "Data devolução" é opcional: sem ela, a data fica só nesta tela
+    const colDev = mapaPlanilha.devolucao;
+    enviarParaPlanilha({ acao: 'linhas', alteracoes: ids.map(id => ({ id, campos: { [col]: STATUS[status].label, ...(colDev ? { [colDev]: devol(id) } : {}) } })) });
 }
 
 function planilhaObs(id, texto) {
@@ -226,6 +233,7 @@ function planilhaAdicionar(r, extra) {
     por('vendedor', r.vendedor);
     por('status', STATUS[extra.status].label);
     por('obs', extra.obs);
+    if (extra.status === 'concluida') por('devolucao', isoDia(new Date()));
     CAMPOS_PECA.forEach(c => por(c.campo, extra.specs[c.campo]));
     if (colTelPlanilha && extra.tels.length) campos[colTelPlanilha] = extra.tels.map(formatarTelefone).join(' / ');
 
@@ -266,6 +274,10 @@ function carregarFila() {
 }
 
 function motivoFalha(msg) {
+    const val = msg.match(/c[ée]lula ([A-Z]+\d+).*valida[çc][ãa]o de dados.*?(?:valores?|values?):?\s*(.+?)\.?$/i);
+    if (val || /violam .*valida|violates .*validation/i.test(msg))
+        return `a lista suspensa da planilha${val ? ` (célula ${val[1]})` : ''} não aceita esse valor${val ? `; hoje ela só aceita ${val[2]}` : ''}. ` +
+            'Acrescente a opção na lista (Dados → Validação de dados) ou atualize o Codigo.gs, que agora faz isso sozinho';
     if (/acao desconhecida|ação desconhecida/i.test(msg))
         return 'o Apps Script da planilha está na versão antiga e ainda não sabe adicionar vendas. Cole o Codigo.gs novo e publique uma nova versão (passo a passo no LEIA-ME do apps-script)';
     return msg;

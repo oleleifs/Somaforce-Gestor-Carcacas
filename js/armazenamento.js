@@ -44,9 +44,11 @@ function aplicarAcompDaPlanilha(linhas) {
         const st = statusDaPlanilha(r._status);
         if (st) mud.status = st;
         if (r._obs) mud.obs = r._obs;
+        if (r._devolucao && (st || statusDe(r)) === 'concluida') mud.devolvidaEm = r._devolucao;
         if (Object.keys(mud).length) { registrar(r.id, mud); n++; }
         delete r._status;
         delete r._obs;
+        delete r._devolucao;
     });
     if (n) salvarAcomp();
 }

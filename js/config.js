@@ -18,7 +18,10 @@ const COLUNAS = {
     vendedor:   ['nomevendedor', 'vendedor'],
     data:       ['data', 'datavenda', 'emissao', 'dataemissao'],
     status:     ['situacao', 'status', 'estagio', 'etapa'],
-    obs:        ['observacao', 'observacoes', 'obs']
+    obs:        ['observacao', 'observacoes', 'obs'],
+    // Opcional: data em que a carcaça voltou (o site preenche ao marcar como Concluída)
+    devolucao:  ['datadevolucao', 'datadadevolucao', 'datadedevolucao', 'devolucao', 'devolvidaem',
+                 'devolvidoem', 'dataretorno', 'datadoretorno', 'retorno', 'dataconclusao', 'concluidaem']
 };
 const OBRIGATORIAS = ['cliente', 'peca', 'vendedor', 'data'];
 
@@ -44,6 +47,14 @@ const COLUNAS_NUMEROS = {
     telefone:   ['numero', 'telefone', 'fone', 'celular', 'whatsapp', 'whats', 'contato', 'tel']
 };
 const NUMEROS_KEY = STORAGE_KEY + '_numeros';
+const CLIENTES_KEY = STORAGE_KEY + '_clientes';   // nomes/códigos editados na aba Clientes (modo arquivo)
+
+// Selo dos clientes na aba Clientes. "Encerradas" = concluídas + inconclusivas.
+//   minDecididas: abaixo disso o êxito ainda não pesa no selo (pouco histórico)
+//   exitoBom: a partir daqui é "Bom devolvedor" · exitoRisco: abaixo disso é "Risco"
+//   abertas90Risco: quantas carcaças em aberto há +90 dias já deixam o cliente em "Risco"
+//   (uma única aberta há +90 dias já deixa em "Atenção")
+const SELO_CLIENTE = { minDecididas: 3, exitoBom: 0.85, exitoRisco: 0.6, abertas90Risco: 3 };
 
 // Planilha Google ligada ao site (planilha.js + apps-script/Codigo.gs)
 const PLANILHA_KEY = STORAGE_KEY + '_planilha';

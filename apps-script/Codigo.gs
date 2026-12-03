@@ -78,6 +78,7 @@ function doPost(e) {
       // Agrupa por coluna + valor para gravar várias células de uma vez
       const grupos = {};
       const marcar = (linha, campo, valor) => {
+        valor = valorCelula(valor);
         const c = coluna(campo);
         const k = c + '\u0000' + JSON.stringify(valor);
         (grupos[k] = grupos[k] || { valor: valor, celulas: [] }).celulas.push(sh.getRange(linha, c).getA1Notation());
@@ -102,6 +103,13 @@ function doPost(e) {
       } else {
         throw new Error('Ação desconhecida: ' + req.acao);
       }
+
+      const porColuna = {};
+      Object.keys(grupos).forEach(k => {
+        const c = k.split('\u0000')[0];
+        (porColuna[c] = porColuna[c] || []).push(grupos[k].valor);
+      });
+      Object.keys(porColuna).forEach(c => liberarNaLista(sh, Number(c), porColuna[c]));
 
       Object.keys(grupos).forEach(k => {
         const g = grupos[k];
@@ -128,9 +136,16 @@ function adicionarLinhas(sh, cabecalhos, coluna, linhas) {
     for (let i = valores.length - 1; i >= 0; i--) if (ehLinha(valores[i])) { ultima = i + 2; break; }
   }
   const colId = coluna(COL_ID);
+  const porColuna = {};
+  linhas.forEach(l => Object.keys(l.campos || {}).forEach(campo => {
+    const c = coluna(campo);
+    (porColuna[c] = porColuna[c] || []).push(l.campos[campo]);
+  }));
+  Object.keys(porColuna).forEach(c => liberarNaLista(sh, Number(c), porColuna[c]));
+
   linhas.forEach((l, n) => {
     const linha = ultima + 1 + n;
-    Object.keys(l.campos || {}).forEach(campo => sh.getRange(linha, coluna(campo)).setValue(l.campos[campo]));
+    Object.keys(l.campos || {}).forEach(campo => sh.getRange(linha, coluna(campo)).setValue(valorCelula(l.campos[campo])));
     if (l.colData && l.data) {
       const p = String(l.data).split('-').map(Number);
       const celula = sh.getRange(linha, coluna(l.colData));
@@ -144,7 +159,53 @@ function adicionarLinhas(sh, cabecalhos, coluna, linhas) {
 }
 
 
+/* ---------- Listas suspensas ----------
+   Se a coluna tem lista suspensa que rejeita valores fora da lista (ex.: Situação
+   só com Pendente, Em andamento e Concluída), acrescenta na lista o valor que o
+   site vai gravar, em vez de deixar a gravação falhar. Só mexe na regra quando
+   falta alguma opção; quem já ajustou a lista à mão não é afetado. */
+function liberarNaLista(sh, col, valores) {
+  const textos = valores.filter(v => typeof v === 'string' && v.trim() !== '');
+  if (!textos.length) return;
+  const n = sh.getMaxRows() - 1;
+  if (n < 1) return;
+  const faixa = sh.getRange(2, col, n, 1);
+  const regras = faixa.getDataValidations();
+  const TIPO = SpreadsheetApp.DataValidationCriteria;
+  const novas = {};
+  let mudou = false;
+  const resultado = regras.map(l => {
+    const r = l[0];
+    if (!r) return [null];
+    const tipo = r.getCriteriaType();
+    if (tipo === TIPO.VALUE_IN_RANGE && !r.getAllowInvalid()) {
+      const lista = r.getCriteriaValues()[0].getValues().map(x => String(x[0]));
+      const faltam = textos.filter(v => lista.indexOf(v) < 0);
+      if (faltam.length) throw new Error('A coluna "' + sh.getRange(1, col).getValue() +
+        '" só aceita os valores de outra lista da planilha. Acrescente lá: ' + faltam.join(', '));
+      return [r];
+    }
+    if (tipo !== TIPO.VALUE_IN_LIST) return [r];
+    const crit = r.getCriteriaValues();
+    const lista = crit[0].map(String);
+    const faltam = textos.filter((v, i) => lista.indexOf(v) < 0 && textos.indexOf(v) === i);
+    if (!faltam.length) return [r];
+    mudou = true;
+    const k = JSON.stringify(lista);
+    if (!novas[k]) novas[k] = r.copy().requireValueInList(lista.concat(faltam), crit[1] !== false).build();
+    return [novas[k]];
+  });
+  if (mudou) faixa.setDataValidations(resultado);
+}
+
+
 /* ---------- Apoio ---------- */
+// "2026-12-03" vira data na célula (independe do idioma da planilha)
+function valorCelula(v) {
+  const m = typeof v === 'string' && v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : v;
+}
+
 function abaVendas() {
   const ss = SpreadsheetApp.getActive();
   return ss.getSheetByName(ABA) || ss.getSheets()[0];

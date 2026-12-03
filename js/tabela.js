@@ -113,7 +113,7 @@ function serialExcel(d) {
 function exportarXLSX() {
     if (!filtrados.length) { toast('Nenhuma venda no filtro atual para exportar.', true); return; }
 
-    const cab = ['Data', 'Nº Venda', 'Cód. Cliente', 'Nome Cliente', 'Telefone', 'Cód. Peça', 'Nome Peça', ...CAMPOS_PECA.map(c => c.titulo), 'Marca', 'Vendedor', 'Dias desde a venda', 'Situação', 'Observação'];
+    const cab = ['Data', 'Nº Venda', 'Cód. Cliente', 'Nome Cliente', 'Telefone', 'Cód. Peça', 'Nome Peça', ...CAMPOS_PECA.map(c => c.titulo), 'Marca', 'Vendedor', 'Dias desde a venda', 'Situação', 'Data devolução', 'Observação'];
     const txt = v => ({ t: 's', v: v == null ? '' : String(v) }); // códigos como texto: preserva zeros à esquerda
     const linhas = filtrados.map(r => [
         r.data ? { t: 'n', v: serialExcel(r.data), z: 'dd/mm/yyyy' } : txt(''),
@@ -121,11 +121,13 @@ function exportarXLSX() {
         ...CAMPOS_PECA.map(c => valorSpecCelula(specsDe(r)[c.campo])),
         txt(r.marca), txt(r.vendedor),
         { t: 'n', v: r.dias },
-        txt(STATUS[statusDe(r)].label), txt(obsDe(r))
+        txt(STATUS[statusDe(r)].label),
+        (d => d ? { t: 'n', v: serialExcel(d), z: 'dd/mm/yyyy' } : txt(''))(devolucaoDe(r)),
+        txt(obsDe(r))
     ]);
 
     const ws = XLSX.utils.aoa_to_sheet([cab, ...linhas]);
-    ws['!cols'] = [12, 12, 12, 36, 18, 14, 36, ...CAMPOS_PECA.map(() => 14), 16, 20, 10, 14, 40].map(wch => ({ wch }));
+    ws['!cols'] = [12, 12, 12, 36, 18, 14, 36, ...CAMPOS_PECA.map(() => 14), 16, 20, 10, 14, 14, 40].map(wch => ({ wch }));
     ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: linhas.length, c: cab.length - 1 } }) };
 
     const wb = XLSX.utils.book_new();

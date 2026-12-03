@@ -49,6 +49,7 @@ montarCamposPeca();
 montarNovaVenda();
 carregarPecas();
 carregarNumeros();
+montarClientes();
 // Planilha Google
 document.getElementById('plConectar').addEventListener('click', conectarPlanilha);
 document.getElementById('plCancelar').addEventListener('click', () => document.getElementById('planilhaDialog').close());
